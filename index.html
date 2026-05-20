@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Point Operators + Line Profile Paper Counting Lab</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #d8e4f2;
+      --green: #198a2e;
+      --blue: #0b4bc2;
+      --purple: #7b1fa2;
+      --orange: #ef6c00;
+      --red: #dc2626;
+      --cyan: #0891b2;
+      --dark: #0b1733;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #06122b, #0d2a52);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 4vw, 56px);
+      line-height: 1.05;
+    }
+
+    header p {
+      margin: 0;
+      font-size: clamp(18px, 2vw, 24px);
+      color: #c9d8ee;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .tool-card, .note-card, .result-card, .control-card,
+    .analysis-lab, .profile-control-card, .profile-result-card,
+    .method-card, .mini-panel, .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .tool-card, .note-card { padding: 18px; }
+
+    .tool-card h2, .note-card h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .tool-card p, .note-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 16px;
+    }
+
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 15px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: #0b4bc2;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button.secondary { background: #334155; }
+    button:hover { filter: brightness(1.08); }
+
+    .mini-equation {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      font-weight: 900;
+      font-size: 19px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+    }
+
+    .controls { display: grid; gap: 14px; }
+
+    .control-card {
+      padding: 16px;
+      border-top: 6px solid #94a3b8;
+    }
+
+    .control-card h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+
+    .control-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .green { color: var(--green); }
+    .blue { color: var(--blue); }
+    .purple { color: var(--purple); }
+    .orange { color: var(--orange); }
+
+    .control-card.green-border { border-top-color: var(--green); }
+    .control-card.blue-border { border-top-color: var(--blue); }
+    .control-card.purple-border { border-top-color: var(--purple); }
+    .control-card.orange-border { border-top-color: var(--orange); }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 106px 1fr 72px;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    input[type="range"] { width: 100%; }
+
+    input[type="number"], select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      width: 100%;
+    }
+
+    .value {
+      text-align: right;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .result-card {
+      overflow: hidden;
+      min-height: 330px;
+    }
+
+    .result-card.active-result {
+      outline: 4px solid rgba(8, 145, 178, 0.28);
+      box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.18), 0 12px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .result-head {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+
+    .result-head h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .result-head span {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .canvas-wrap {
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      background:
+        linear-gradient(45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(-45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f8fafc 75%),
+        linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #fff;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+
+    .explain {
+      padding: 12px 16px 16px;
+      color: #334155;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .analysis-lab {
+      margin-top: 18px;
+      padding: 18px;
+      border-top: 6px solid #0ea5e9;
+    }
+
+    .analysis-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .analysis-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 2.8vw, 34px);
+      color: #0b3b82;
+    }
+
+    .analysis-head p {
+      margin: 0;
+      color: #475569;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+    }
+
+    .profile-control-card {
+      padding: 16px;
+      align-self: start;
+    }
+
+    .profile-control-card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .profile-control-card p {
+      margin: 0 0 12px;
+      color: #475569;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .select-row {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0 14px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .count-row {
+      display: grid;
+      grid-template-columns: 1fr 105px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0 14px;
+      font-weight: 900;
+    }
+
+    .method-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .method-card {
+      padding: 10px;
+      border-top: 6px solid #94a3b8;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .method-card:hover { transform: translateY(-2px); }
+
+    .method-card.active-method {
+      outline: 4px solid rgba(14, 165, 233, 0.24);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15), 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .method-card.recommended::after {
+      content: "Recommended";
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .method-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .method-formula {
+      color: #475569;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .mini-profile {
+      width: 100%;
+      height: 66px;
+      display: block;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      margin: 6px 0;
+    }
+
+    .method-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .method-stats strong {
+      color: #0f172a;
+      display: block;
+      font-size: 18px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profile-result-card { overflow: hidden; }
+
+    .profile-result-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .profile-result-head h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 900;
+      color: white;
+      font-size: 15px;
+    }
+
+    .profile-canvas-wrap {
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    #profileCanvas {
+      width: 100%;
+      max-height: none;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      box-shadow: none;
+    }
+
+    .metric .label {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .metric .num {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recommend-box {
+      margin: 0 14px 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      line-height: 1.45;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .profile-note {
+      margin: 0 14px 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #7c2d12;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .pipeline {
+      margin-top: 18px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stage {
+      min-height: 78px;
+      border-radius: 12px;
+      color: white;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.22;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.12);
+    }
+
+    .stage.raw { background: #0b1733; }
+    .stage.point { background: #4c8f31; }
+    .stage.filter { background: #8e44ad; }
+    .stage.detect { background: #ef6c00; }
+
+    .flow-arrow {
+      font-size: 32px;
+      font-weight: 900;
+      color: #14b8d4;
+    }
+
+    .teacher-note {
+      margin-top: 18px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 8px solid #f97316;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .small-muted { color: #64748b; font-size: 13px; font-weight: 800; }
+
+    @media (max-width: 1200px) {
+      .method-strip { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 1050px) {
+      .toolbar, .workspace, .profile-layout { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .page { padding: 12px; }
+      header { padding: 22px; }
+      .analysis-head { flex-direction: column; }
+      .controls, .result-grid, .pipeline, .metric-grid, .method-strip { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Point Operators: Interactive Image Lab</h1>
+      <p>Upload one image, compare point operators, then use a line-profile graph to estimate paper quantity.</p>
+    </header>
+
+    <section class="toolbar">
+      <div class="tool-card">
+        <h2>1. Read one image</h2>
+        <p>Students choose a real paper-stack image, then observe how each point operator changes every pixel independently.</p>
+        <div class="file-row">
+          <input id="fileInput" type="file" accept="image/*" />
+          <button id="loadSample">Load sample image</button>
+          <button id="reset" class="secondary">Reset settings</button>
+        </div>
+      </div>
+      <div class="note-card">
+        <h2>Core rule</h2>
+        <p>A point operator does not use neighboring pixels. It only maps one input pixel value to one output pixel value.</p>
+        <span class="mini-equation">output = f(input)</span>
+      </div>
+      <div class="note-card">
+        <h2>Counting idea</h2>
+        <p>Paper edges become dark dips or sharp intensity transitions in the grayscale profile along the red scan line.</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="controls" aria-label="Operator controls">
+        <div class="control-card green-border">
+          <h3 class="green">Brightness: g = f + b</h3>
+          <p>Adds a bias to every pixel. Too much bias may wash out paper-edge details.</p>
+          <div class="slider-row">
+            <label for="brightness">Bias</label>
+            <input id="brightness" type="range" min="-100" max="100" value="45" />
+            <span id="brightnessValue" class="value">45</span>
+          </div>
+        </div>
+
+        <div class="control-card blue-border">
+          <h3 class="blue">Contrast: g = a f</h3>
+          <p>Multiplies pixel values by a gain. Often useful for paper-edge counting because boundary dips become stronger.</p>
+          <div class="slider-row">
+            <label for="contrast">Gain</label>
+            <input id="contrast" type="range" min="0.2" max="2.5" step="0.05" value="1.45" />
+            <span id="contrastValue" class="value">1.45</span>
+          </div>
+        </div>
+
+        <div class="control-card purple-border">
+          <h3 class="purple">Gamma: g = 255(f/255)<sup>γ</sup></h3>
+          <p>Nonlinear mapping. Gamma &lt; 1 lifts darker regions; gamma &gt; 1 darkens them.</p>
+          <div class="slider-row">
+            <label for="gamma">Gamma</label>
+            <input id="gamma" type="range" min="0.25" max="2.5" step="0.05" value="0.55" />
+            <span id="gammaValue" class="value">0.55</span>
+          </div>
+        </div>
+
+        <div class="control-card orange-border">
+          <h3 class="orange">Invert: g = 255 − f</h3>
+          <p>Converts bright pixels to dark and dark pixels to bright. Useful for teaching intensity mapping, but not always ideal for inspection.</p>
+          <p><strong>No parameter:</strong> the mapping is fixed.</p>
+        </div>
+      </aside>
+
+      <section class="result-grid" aria-label="Image processing results">
+        <div class="result-card" data-result-card="original">
+          <div class="result-head">
+            <h3>Original image</h3>
+            <span>input f</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="originalCanvas"></canvas></div>
+          <div class="explain">Raw image. The red horizontal line is the scan line. Green vertical lines show the ROI used for counting.</div>
+        </div>
+
+        <div class="result-card" data-result-card="brightness">
+          <div class="result-head">
+            <h3 class="green">Brightness result</h3>
+            <span>g = f + b</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="brightnessCanvas"></canvas></div>
+          <div class="explain">Brightness can make the image easier to see, but too much brightness can hide thin paper boundaries.</div>
+        </div>
+
+        <div class="result-card" data-result-card="contrast">
+          <div class="result-head">
+            <h3 class="blue">Contrast result</h3>
+            <span>g = a f</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="contrastCanvas"></canvas></div>
+          <div class="explain">Contrast often makes paper boundaries more measurable in the profile.</div>
+        </div>
+
+        <div class="result-card" data-result-card="gamma">
+          <div class="result-head">
+            <h3 class="purple">Gamma result</h3>
+            <span>nonlinear mapping</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="gammaCanvas"></canvas></div>
+          <div class="explain">Gamma can reveal weak dark detail while avoiding some overexposure.</div>
+        </div>
+
+        <div class="result-card" data-result-card="invert">
+          <div class="result-head">
+            <h3 class="orange">Invert result</h3>
+            <span>g = 255 − f</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="invertCanvas"></canvas></div>
+          <div class="explain">Inversion is useful for comparison, but the sign of dips/peaks changes.</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-head">
+            <h3>Student observation</h3>
+            <span>discussion</span>
+          </div>
+          <div class="explain" style="font-size: 18px; padding: 24px;">
+            <strong>Please check:</strong><br><br>
+            1. Which method makes the paper boundaries most countable?<br>
+            2. Which method creates overexposure or washed-out regions?<br>
+            3. Which profile has clearer dips and fewer false candidates?<br>
+            4. Does the estimated count match the known sheet count?<br><br>
+            <strong>Key idea:</strong> the best method is not necessarily the brightest image; it is the method that makes countable evidence stable.
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="analysis-lab" aria-label="Center-line grayscale profile analysis">
+      <div class="analysis-head">
+        <div>
+          <h2>2. Line-profile analysis: estimate paper quantity</h2>
+          <p>Choose a processed image, move the scan line, and compare the profiles. The active method is shown in the colored badge and highlighted in the comparison cards.</p>
+        </div>
+        <div class="mini-equation">Gray = 0.299R + 0.587G + 0.114B</div>
+      </div>
+
+      <div class="profile-layout">
+        <div class="profile-control-card">
+          <h3>Line-profile controls</h3>
+          <p><strong>Recommended workflow:</strong> set the ROI to cover only the paper stack, use cyan D markers for sheet counting, then compare methods.</p>
+
+          <div class="select-row">
+            <label for="profileSource">Active profile source</label>
+            <select id="profileSource">
+              <option value="original">Original image</option>
+              <option value="brightness">Brightness result</option>
+              <option value="contrast" selected>Contrast result</option>
+              <option value="gamma">Gamma result</option>
+              <option value="invert">Invert result</option>
+            </select>
+          </div>
+
+          <div class="count-row">
+            <label for="expectedCount">Known / expected sheets</label>
+            <input id="expectedCount" type="number" min="0" step="1" value="10" />
+          </div>
+
+          <div class="select-row">
+            <label for="markerMode">Chart markers</label>
+            <select id="markerMode">
+              <option value="dips" selected>Cyan D only: paper-edge candidates</option>
+              <option value="edges">Red E only: strong transitions</option>
+              <option value="both">Both D and E</option>
+              <option value="none">No markers</option>
+            </select>
+          </div>
+
+          <div class="select-row">
+            <label for="yScaleMode">Y-axis scale</label>
+            <select id="yScaleMode">
+              <option value="zoom" selected>128–256 zoomed paper range</option>
+              <option value="full">0–255 full range</option>
+              <option value="auto">Auto range from current profile</option>
+            </select>
+          </div>
+
+          <div class="slider-row">
+            <label for="profileLine">Line Y</label>
+            <input id="profileLine" type="range" min="0" max="100" value="50" />
+            <span id="profileLineValue" class="value">50%</span>
+          </div>
+          <div class="slider-row">
+            <label for="roiStart">ROI start</label>
+            <input id="roiStart" type="range" min="0" max="100" value="0" />
+            <span id="roiStartValue" class="value">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="roiEnd">ROI end</label>
+            <input id="roiEnd" type="range" min="0" max="100" value="100" />
+            <span id="roiEndValue" class="value">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="profileBand">Avg band</label>
+            <input id="profileBand" type="range" min="1" max="21" step="2" value="5" />
+            <span id="profileBandValue" class="value">5 px</span>
+          </div>
+          <div class="slider-row">
+            <label for="profileSmooth">Smooth</label>
+            <input id="profileSmooth" type="range" min="1" max="31" step="2" value="7" />
+            <span id="profileSmoothValue" class="value">7 px</span>
+          </div>
+          <div class="slider-row">
+            <label for="transitionThreshold">Edge th.</label>
+            <input id="transitionThreshold" type="range" min="3" max="80" value="18" />
+            <span id="transitionThresholdValue" class="value">18</span>
+          </div>
+          <div class="slider-row">
+            <label for="dipThreshold">Dip th.</label>
+            <input id="dipThreshold" type="range" min="3" max="80" value="14" />
+            <span id="dipThresholdValue" class="value">14</span>
+          </div>
+          <div class="slider-row">
+            <label for="minGap">Min gap</label>
+            <input id="minGap" type="range" min="3" max="80" value="22" />
+            <span id="minGapValue" class="value">22 px</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="method-strip" id="methodStrip"></div>
+
+          <div class="profile-result-card">
+            <div class="profile-result-head">
+              <h3>Grayscale profile from the selected method</h3>
+              <span id="activeBadge" class="active-badge">Contrast result</span>
+            </div>
+            <div class="profile-canvas-wrap">
+              <canvas id="profileCanvas" width="1100" height="390"></canvas>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="label">Active method</div>
+                <div id="activeMethodMetric" class="num">--</div>
+              </div>
+              <div class="metric">
+                <div class="label">Estimated sheets</div>
+                <div id="paperCountMetric" class="num">--</div>
+              </div>
+              <div class="metric">
+                <div class="label">Count error</div>
+                <div id="countErrorMetric" class="num">--</div>
+              </div>
+              <div class="metric">
+                <div class="label">Avg dip strength</div>
+                <div id="dipStrengthMetric" class="num">--</div>
+              </div>
+              <div class="metric">
+                <div class="label">Quality score</div>
+                <div id="qualityMetric" class="num">--</div>
+              </div>
+            </div>
+            <div id="recommendBox" class="recommend-box">Recommendation will appear here.</div>
+            <div class="profile-note">
+              <strong>How to read:</strong> the big chart is from the method named in the colored badge. Cyan D markers are the paper-edge candidates used for the estimated sheet count. If the count is wrong, adjust ROI, Dip threshold, Smooth, or choose another method card.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pipeline" aria-label="AOI workflow">
+      <div class="stage raw">Raw Image<br><small>weak paper edges</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="stage point">Point Operator<br><small>enhance countability</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="stage filter">Line Profile<br><small>gray distribution</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="stage detect">Count Papers<br><small>decision support</small></div>
+    </section>
+
+    <div class="teacher-note">
+      <strong>Teaching use:</strong> Ask students to set the known sheet count to 10, then compare method cards. A good method should produce a count close to 10, high dip strength, and low washed-out clipping.
+    </div>
+  </main>
+
+  <script>
+    const methodInfo = {
+      original: { label: 'Original', full: 'Original image', formula: 'input f', color: '#0f172a' },
+      brightness: { label: 'Brightness', full: 'Brightness result', formula: 'g = f + b', color: '#198a2e' },
+      contrast: { label: 'Contrast', full: 'Contrast result', formula: 'g = a f', color: '#0b4bc2' },
+      gamma: { label: 'Gamma', full: 'Gamma result', formula: 'g = 255(f/255)^γ', color: '#7b1fa2' },
+      invert: { label: 'Invert', full: 'Invert result', formula: 'g = 255 − f', color: '#ef6c00' }
+    };
+    const methodKeys = ['original', 'brightness', 'contrast', 'gamma', 'invert'];
+
+    const fileInput = document.getElementById('fileInput');
+    const loadSampleBtn = document.getElementById('loadSample');
+    const resetBtn = document.getElementById('reset');
+
+    const brightness = document.getElementById('brightness');
+    const contrast = document.getElementById('contrast');
+    const gamma = document.getElementById('gamma');
+
+    const brightnessValue = document.getElementById('brightnessValue');
+    const contrastValue = document.getElementById('contrastValue');
+    const gammaValue = document.getElementById('gammaValue');
+
+    const canvases = {
+      original: document.getElementById('originalCanvas'),
+      brightness: document.getElementById('brightnessCanvas'),
+      contrast: document.getElementById('contrastCanvas'),
+      gamma: document.getElementById('gammaCanvas'),
+      invert: document.getElementById('invertCanvas')
+    };
+
+    const profileSource = document.getElementById('profileSource');
+    const expectedCount = document.getElementById('expectedCount');
+    const markerMode = document.getElementById('markerMode');
+    const yScaleMode = document.getElementById('yScaleMode');
+    const profileLine = document.getElementById('profileLine');
+    const roiStart = document.getElementById('roiStart');
+    const roiEnd = document.getElementById('roiEnd');
+    const profileBand = document.getElementById('profileBand');
+    const profileSmooth = document.getElementById('profileSmooth');
+    const transitionThreshold = document.getElementById('transitionThreshold');
+    const dipThreshold = document.getElementById('dipThreshold');
+    const minGap = document.getElementById('minGap');
+
+    const profileLineValue = document.getElementById('profileLineValue');
+    const roiStartValue = document.getElementById('roiStartValue');
+    const roiEndValue = document.getElementById('roiEndValue');
+    const profileBandValue = document.getElementById('profileBandValue');
+    const profileSmoothValue = document.getElementById('profileSmoothValue');
+    const transitionThresholdValue = document.getElementById('transitionThresholdValue');
+    const dipThresholdValue = document.getElementById('dipThresholdValue');
+    const minGapValue = document.getElementById('minGapValue');
+
+    const methodStrip = document.getElementById('methodStrip');
+    const profileCanvas = document.getElementById('profileCanvas');
+    const activeBadge = document.getElementById('activeBadge');
+    const activeMethodMetric = document.getElementById('activeMethodMetric');
+    const paperCountMetric = document.getElementById('paperCountMetric');
+    const countErrorMetric = document.getElementById('countErrorMetric');
+    const dipStrengthMetric = document.getElementById('dipStrengthMetric');
+    const qualityMetric = document.getElementById('qualityMetric');
+    const recommendBox = document.getElementById('recommendBox');
+
+    let sourceCanvas = document.createElement('canvas');
+    let sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+    let hasImage = false;
+    let imageCache = {};
+    let profileStats = {};
+
+    function clamp(value) { return Math.max(0, Math.min(255, value)); }
+    function toGray(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+
+    function getRoiPixels() {
+      const w = sourceCanvas.width || 1;
+      let a = Number(roiStart.value);
+      let b = Number(roiEnd.value);
+      let startPct = Math.min(a, b);
+      let endPct = Math.max(a, b);
+      const x0 = Math.round(startPct / 100 * (w - 1));
+      const x1 = Math.round(endPct / 100 * (w - 1));
+      return { x0, x1, startPct, endPct };
+    }
+
+    function getYRange(profile) {
+      if (yScaleMode.value === 'full') return { yMin: 0, yMax: 255, label: 'Y scale: 0–255 full' };
+      if (yScaleMode.value === 'zoom') return { yMin: 128, yMax: 256, label: 'Y scale: 128–256 zoomed' };
+      const sorted = profile.slice().sort((a, b) => a - b);
+      const lo = sorted[Math.floor(sorted.length * 0.05)] ?? 0;
+      const hi = sorted[Math.floor(sorted.length * 0.95)] ?? 255;
+      const pad = Math.max(8, (hi - lo) * 0.20);
+      return { yMin: Math.max(0, lo - pad), yMax: Math.min(256, hi + pad), label: 'Y scale: auto profile range' };
+    }
+
+    function fitImageToCanvas(img, maxW = 760, maxH = 430) {
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      sourceCanvas.width = w;
+      sourceCanvas.height = h;
+      sourceCtx.clearRect(0, 0, w, h);
+      sourceCtx.drawImage(img, 0, 0, w, h);
+      hasImage = true;
+      renderAll();
+    }
+
+    function prepareCanvas(canvas) {
+      canvas.width = sourceCanvas.width;
+      canvas.height = sourceCanvas.height;
+      return canvas.getContext('2d', { willReadFrequently: true });
+    }
+
+    function makeProcessedData(sourceImageData, operator) {
+      const out = new ImageData(sourceCanvas.width, sourceCanvas.height);
+      const input = sourceImageData.data;
+      const output = out.data;
+      for (let i = 0; i < input.length; i += 4) {
+        const r = input[i];
+        const g = input[i + 1];
+        const b = input[i + 2];
+        const a = input[i + 3];
+        const result = operator(r, g, b);
+        output[i] = clamp(result[0]);
+        output[i + 1] = clamp(result[1]);
+        output[i + 2] = clamp(result[2]);
+        output[i + 3] = a;
+      }
+      return out;
+    }
+
+    function computeLineY() {
+      return Math.round((Number(profileLine.value) / 100) * (sourceCanvas.height - 1));
+    }
+
+    function drawCachedImage(key, selectedStats) {
+      const data = imageCache[key];
+      if (!data) return;
+      const canvas = canvases[key];
+      const ctx = prepareCanvas(canvas);
+      ctx.putImageData(data, 0, 0);
+      drawScanLineOverlay(ctx, key, selectedStats);
+    }
+
+    function drawScanLineOverlay(ctx, key, selectedStats) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const y = computeLineY();
+      const selected = key === profileSource.value;
+      const roi = getRoiPixels();
+
+      ctx.save();
+      // ROI shading outside selected range.
+      ctx.fillStyle = 'rgba(15,23,42,0.18)';
+      if (roi.x0 > 0) ctx.fillRect(0, 0, roi.x0, h);
+      if (roi.x1 < w - 1) ctx.fillRect(roi.x1, 0, w - roi.x1, h);
+
+      ctx.strokeStyle = 'rgba(16,185,129,0.90)';
+      ctx.lineWidth = Math.max(2, Math.round(h / 150));
+      [roi.x0, roi.x1].forEach(x => {
+        ctx.beginPath();
+        ctx.moveTo(x + 0.5, 0);
+        ctx.lineTo(x + 0.5, h);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = selected ? 'rgba(220,38,38,0.98)' : 'rgba(220,38,38,0.45)';
+      ctx.lineWidth = selected ? Math.max(3, Math.round(h / 120)) : Math.max(2, Math.round(h / 180));
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(w, y + 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (selected && selectedStats) {
+        const showDips = markerMode.value === 'dips' || markerMode.value === 'both';
+        const showEdges = markerMode.value === 'edges' || markerMode.value === 'both';
+        ctx.lineWidth = Math.max(2, Math.round(h / 120));
+
+        if (showEdges) {
+          ctx.strokeStyle = 'rgba(220,38,38,0.95)';
+          selectedStats.edges.forEach(edge => {
+            const x = edge.x;
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5, Math.max(0, y - 18));
+            ctx.lineTo(x + 0.5, Math.min(h, y + 18));
+            ctx.stroke();
+          });
+        }
+
+        if (showDips) {
+          ctx.strokeStyle = 'rgba(8,145,178,0.95)';
+          ctx.fillStyle = 'rgba(8,145,178,0.28)';
+          selectedStats.dips.forEach(dip => {
+            const x = dip.x;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(5, Math.round(h / 80)), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        }
+      }
+      ctx.restore();
+    }
+
+    function movingAverage(values, windowSize) {
+      const n = values.length;
+      const half = Math.floor(windowSize / 2);
+      const result = new Array(n);
+      for (let i = 0; i < n; i++) {
+        let sum = 0;
+        let count = 0;
+        for (let k = -half; k <= half; k++) {
+          const j = i + k;
+          if (j >= 0 && j < n) { sum += values[j]; count++; }
+        }
+        result[i] = sum / Math.max(1, count);
+      }
+      return result;
+    }
+
+    function computeLineProfile(imageData) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const y = computeLineY();
+      const band = Number(profileBand.value);
+      const halfBand = Math.floor(band / 2);
+      const profile = new Array(w);
+      const data = imageData.data;
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        let count = 0;
+        for (let dy = -halfBand; dy <= halfBand; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          const idx = (yy * w + x) * 4;
+          sum += toGray(data[idx], data[idx + 1], data[idx + 2]);
+          count++;
+        }
+        profile[x] = sum / Math.max(1, count);
+      }
+      return profile;
+    }
+
+    function clusterCandidates(candidates, minDistance) {
+      if (candidates.length === 0) return [];
+      candidates.sort((a, b) => a.x - b.x);
+      const clusters = [];
+      let current = [candidates[0]];
+      for (let i = 1; i < candidates.length; i++) {
+        if (candidates[i].x - current[current.length - 1].x <= minDistance) {
+          current.push(candidates[i]);
+        } else {
+          clusters.push(current);
+          current = [candidates[i]];
+        }
+      }
+      clusters.push(current);
+      return clusters.map(cluster => cluster.sort((a, b) => b.score - a.score)[0]);
+    }
+
+    function detectStrongTransitions(profile, threshold, minDistance, roi) {
+      const derivative = new Array(profile.length).fill(0);
+      for (let i = 1; i < profile.length; i++) {
+        derivative[i] = Math.abs(profile[i] - profile[i - 1]);
+      }
+      const candidates = [];
+      const start = Math.max(2, roi.x0);
+      const end = Math.min(profile.length - 3, roi.x1);
+      for (let i = start; i <= end; i++) {
+        const isLocalPeak = derivative[i] >= derivative[i - 1] && derivative[i] >= derivative[i + 1];
+        if (derivative[i] >= threshold && isLocalPeak) candidates.push({ x: i, score: derivative[i] });
+      }
+      return clusterCandidates(candidates, minDistance);
+    }
+
+    function localMax(arr, start, end) {
+      let m = -Infinity;
+      for (let i = start; i <= end; i++) m = Math.max(m, arr[i]);
+      return m;
+    }
+
+    function detectDarkDips(profile, threshold, minDistance, roi) {
+      const window = Math.max(5, Math.round(minDistance * 0.6));
+      const candidates = [];
+      const start = Math.max(window, roi.x0);
+      const end = Math.min(profile.length - window - 1, roi.x1);
+      for (let i = start; i <= end; i++) {
+        const isLocalMin = profile[i] <= profile[i - 1] && profile[i] <= profile[i + 1];
+        if (!isLocalMin) continue;
+        const leftMax = localMax(profile, i - window, i - 1);
+        const rightMax = localMax(profile, i + 1, i + window);
+        const baseline = (leftMax + rightMax) / 2;
+        const drop = baseline - profile[i];
+        if (drop >= threshold) candidates.push({ x: i, score: drop });
+      }
+      return clusterCandidates(candidates, minDistance);
+    }
+
+    function clippingPercent(imageData, roi) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const y = computeLineY();
+      const band = Math.max(1, Number(profileBand.value));
+      const halfBand = Math.floor(band / 2);
+      let clipped = 0;
+      let total = 0;
+      const data = imageData.data;
+      for (let dy = -halfBand; dy <= halfBand; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let x = roi.x0; x <= roi.x1; x++) {
+          const idx = (yy * w + x) * 4;
+          const gray = toGray(data[idx], data[idx + 1], data[idx + 2]);
+          if (gray <= 5 || gray >= 250) clipped++;
+          total++;
+        }
+      }
+      return total ? 100 * clipped / total : 0;
+    }
+
+    function computeStatsForMethod(key) {
+      const data = imageCache[key];
+      const roi = getRoiPixels();
+      const rawProfile = computeLineProfile(data);
+      const smoothProfile = movingAverage(rawProfile, Number(profileSmooth.value));
+      const edges = detectStrongTransitions(smoothProfile, Number(transitionThreshold.value), Number(minGap.value), roi);
+      const dips = detectDarkDips(smoothProfile, Number(dipThreshold.value), Number(minGap.value), roi);
+      const roiValues = smoothProfile.slice(roi.x0, roi.x1 + 1);
+      const mean = roiValues.reduce((sum, v) => sum + v, 0) / Math.max(1, roiValues.length);
+      const variance = roiValues.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / Math.max(1, roiValues.length);
+      const std = Math.sqrt(variance);
+      const avgDip = dips.length ? dips.reduce((sum, d) => sum + d.score, 0) / dips.length : 0;
+      const clip = clippingPercent(data, roi);
+      const expected = Math.max(0, Number(expectedCount.value || 0));
+      const countError = expected > 0 ? dips.length - expected : 0;
+      let score = avgDip * 2.2 + Math.min(25, dips.length * 2.5) - clip * 2;
+      if (expected > 0) score += Math.max(-45, 35 - Math.abs(countError) * 14);
+      score = Math.round(Math.max(0, Math.min(100, score)));
+      return { key, rawProfile, smoothProfile, edges, dips, mean, std, avgDip, clip, countError, score, roi };
+    }
+
+    function updateAllProfileStats() {
+      profileStats = {};
+      methodKeys.forEach(key => {
+        if (imageCache[key]) profileStats[key] = computeStatsForMethod(key);
+      });
+    }
+
+    function getBestMethodKey() {
+      let best = methodKeys[0];
+      methodKeys.forEach(key => {
+        if (!profileStats[key]) return;
+        if (!profileStats[best] || profileStats[key].score > profileStats[best].score) best = key;
+      });
+      return best;
+    }
+
+    function updateControlText() {
+      brightnessValue.textContent = Number(brightness.value).toString();
+      contrastValue.textContent = Number(contrast.value).toFixed(2);
+      gammaValue.textContent = Number(gamma.value).toFixed(2);
+      profileLineValue.textContent = `${profileLine.value}%`;
+      const roi = getRoiPixels();
+      roiStartValue.textContent = `${roi.startPct}%`;
+      roiEndValue.textContent = `${roi.endPct}%`;
+      profileBandValue.textContent = `${profileBand.value} px`;
+      profileSmoothValue.textContent = `${profileSmooth.value} px`;
+      transitionThresholdValue.textContent = transitionThreshold.value;
+      dipThresholdValue.textContent = dipThreshold.value;
+      minGapValue.textContent = `${minGap.value} px`;
+    }
+
+    function renderMethodCards() {
+      const active = profileSource.value;
+      const best = getBestMethodKey();
+      methodStrip.innerHTML = '';
+      methodKeys.forEach(key => {
+        const info = methodInfo[key];
+        const st = profileStats[key];
+        const card = document.createElement('div');
+        card.className = `method-card ${key === active ? 'active-method' : ''} ${key === best ? 'recommended' : ''}`;
+        card.style.borderTopColor = info.color;
+        card.dataset.method = key;
+        card.innerHTML = `
+          <div class="method-title" style="color:${info.color}">${info.full}</div>
+          <div class="method-formula">${info.formula}</div>
+          <canvas class="mini-profile" width="220" height="66" data-mini="${key}"></canvas>
+          <div class="method-stats">
+            <div>Count<strong>${st ? st.dips.length : '--'}</strong></div>
+            <div>Score<strong>${st ? st.score : '--'}</strong></div>
+          </div>
+          <div class="small-muted">Avg dip ${st ? st.avgDip.toFixed(1) : '--'} | clip ${st ? st.clip.toFixed(1) : '--'}%</div>
+        `;
+        card.addEventListener('click', () => {
+          profileSource.value = key;
+          renderAll();
+          document.querySelector('.analysis-lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        methodStrip.appendChild(card);
+      });
+      methodKeys.forEach(key => {
+        const canvas = methodStrip.querySelector(`canvas[data-mini="${key}"]`);
+        if (canvas && profileStats[key]) drawMiniProfile(canvas, profileStats[key], methodInfo[key].color);
+      });
+    }
+
+    function drawMiniProfile(canvas, st, color) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      const yRange = getYRange(st.smoothProfile);
+      const yMin = yRange.yMin;
+      const yMax = yRange.yMax;
+      const roi = st.roi;
+      function xMap(i) { return (i / Math.max(1, st.smoothProfile.length - 1)) * W; }
+      function yMap(v) {
+        const clipped = Math.max(yMin, Math.min(yMax, v));
+        return 4 + (yMax - clipped) / Math.max(1, yMax - yMin) * (H - 8);
+      }
+      ctx.fillStyle = 'rgba(15,23,42,0.08)';
+      if (roi.x0 > 0) ctx.fillRect(0, 0, xMap(roi.x0), H);
+      if (roi.x1 < st.smoothProfile.length - 1) ctx.fillRect(xMap(roi.x1), 0, W - xMap(roi.x1), H);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 2; k++) {
+        const y = (H / 3) * k;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      st.smoothProfile.forEach((v, i) => {
+        const x = xMap(i), y = yMap(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = '#0891b2';
+      st.dips.forEach(d => {
+        const x = xMap(d.x), y = yMap(st.smoothProfile[d.x]);
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function updateMetricsAndRecommendation() {
+      const key = profileSource.value;
+      const info = methodInfo[key];
+      const st = profileStats[key];
+      const expected = Math.max(0, Number(expectedCount.value || 0));
+      const best = getBestMethodKey();
+      const bestInfo = methodInfo[best];
+
+      activeBadge.style.background = info.color;
+      activeBadge.textContent = `${info.full} | ${info.formula}`;
+      activeMethodMetric.textContent = info.label;
+      paperCountMetric.textContent = st.dips.length;
+      countErrorMetric.textContent = expected > 0 ? (st.countError === 0 ? '0 OK' : `${st.countError > 0 ? '+' : ''}${st.countError}`) : '--';
+      dipStrengthMetric.textContent = st.avgDip.toFixed(1);
+      qualityMetric.textContent = st.score;
+
+      const matchText = expected > 0
+        ? `Expected sheets = ${expected}; current count = ${st.dips.length}; error = ${st.countError > 0 ? '+' : ''}${st.countError}.`
+        : `No expected count set; compare count stability and dip strength.`;
+      recommendBox.innerHTML = `<strong>Recommendation:</strong> Based on current thresholds and ROI, <span style="color:${bestInfo.color}; font-weight:900;">${bestInfo.full}</span> has the highest score. ${matchText}<br><strong>For students:</strong> the profile is from the colored badge above, not from all methods at once. Click a method card to switch the graph.`;
+    }
+
+    function drawProfileChart(st) {
+      const canvas = profileCanvas;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const left = 70;
+      const right = 28;
+      const top = 42;
+      const bottom = 60;
+      const plotW = W - left - right;
+      const plotH = H - top - bottom;
+      const info = methodInfo[st.key];
+      const yRange = getYRange(st.smoothProfile);
+      const yMin = yRange.yMin;
+      const yMax = yRange.yMax;
+      const roi = st.roi;
+      const showDips = markerMode.value === 'dips' || markerMode.value === 'both';
+      const showEdges = markerMode.value === 'edges' || markerMode.value === 'both';
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      function xMap(i) { return left + (i / Math.max(1, st.rawProfile.length - 1)) * plotW; }
+      function yMap(v) {
+        const clipped = Math.max(yMin, Math.min(yMax, v));
+        return top + (yMax - clipped) / Math.max(1, yMax - yMin) * plotH;
+      }
+
+      // Shade outside ROI.
+      ctx.fillStyle = 'rgba(15,23,42,0.08)';
+      if (roi.x0 > 0) ctx.fillRect(left, top, xMap(roi.x0) - left, plotH);
+      if (roi.x1 < st.rawProfile.length - 1) ctx.fillRect(xMap(roi.x1), top, W - right - xMap(roi.x1), plotH);
+
+      // Grid and y ticks.
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '15px Arial';
+      ctx.fillStyle = '#64748b';
+      let ticks;
+      if (yScaleMode.value === 'full') ticks = [0, 64, 128, 192, 255];
+      else if (yScaleMode.value === 'zoom') ticks = [128, 160, 192, 224, 256];
+      else {
+        const step = (yMax - yMin) / 4;
+        ticks = [yMin, yMin + step, yMin + 2 * step, yMin + 3 * step, yMax];
+      }
+      ticks.forEach(gray => {
+        const y = yMap(gray);
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(W - right, y);
+        ctx.stroke();
+        ctx.fillText(String(Math.round(gray)), 14, y + 5);
+      });
+
+      // Axes.
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, H - bottom);
+      ctx.lineTo(W - right, H - bottom);
+      ctx.stroke();
+
+      // ROI boundary lines.
+      ctx.strokeStyle = 'rgba(16,185,129,0.90)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      [roi.x0, roi.x1].forEach(xp => {
+        const x = xMap(xp);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, H - bottom); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Titles.
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px Arial';
+      ctx.fillText('Gray value', 12, 24);
+      ctx.fillStyle = info.color;
+      ctx.fillText(`Source: ${info.full}  |  Count from cyan D = ${st.dips.length}`, left + 10, 24);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText(`${yRange.label}  |  ROI ${roi.startPct}%–${roi.endPct}%  |  Line Y ${profileLine.value}%`, left + 10, 42);
+      ctx.fillText('x-position along the scan line', W / 2 - 100, H - 18);
+
+      // Raw profile line.
+      ctx.strokeStyle = 'rgba(148,163,184,0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      st.rawProfile.forEach((v, i) => {
+        const x = xMap(i); const y = yMap(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Smoothed profile line.
+      ctx.strokeStyle = info.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      st.smoothProfile.forEach((v, i) => {
+        const x = xMap(i); const y = yMap(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.font = 'bold 14px Arial';
+      if (showEdges) {
+        st.edges.forEach((edge, index) => {
+          const x = xMap(edge.x);
+          ctx.strokeStyle = 'rgba(220,38,38,0.88)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, H - bottom); ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.fillText(`E${index + 1}`, x + 4, top + 18);
+        });
+      }
+
+      if (showDips) {
+        st.dips.forEach((dip, index) => {
+          const x = xMap(dip.x);
+          const y = yMap(st.smoothProfile[dip.x]);
+          ctx.strokeStyle = 'rgba(8,145,178,0.90)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, H - bottom); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#0891b2';
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText(`D${index + 1}`, x + 7, y - 7);
+        });
+      }
+
+      // Legend.
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 15px Arial';
+      const legendY = top + 22;
+      ctx.fillText('Gray thin line = raw profile', left + 12, legendY);
+      ctx.fillStyle = info.color;
+      ctx.fillText('Thick colored line = selected method profile', left + 12, legendY + 20);
+      ctx.fillStyle = '#0891b2';
+      ctx.fillText('Cyan D = counted paper-edge candidate', left + 12, legendY + 40);
+    }
+
+    function renderAll() {
+      if (!hasImage) return;
+      updateControlText();
+      const b = Number(brightness.value);
+      const a = Number(contrast.value);
+      const gam = Number(gamma.value);
+
+      const originalData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+      imageCache.original = originalData;
+      imageCache.brightness = makeProcessedData(originalData, (r, g, b0) => [r + b, g + b, b0 + b]);
+      imageCache.contrast = makeProcessedData(originalData, (r, g, b0) => [r * a, g * a, b0 * a]);
+      imageCache.gamma = makeProcessedData(originalData, (r, g, b0) => [
+        255 * Math.pow(r / 255, gam),
+        255 * Math.pow(g / 255, gam),
+        255 * Math.pow(b0 / 255, gam)
+      ]);
+      imageCache.invert = makeProcessedData(originalData, (r, g, b0) => [255 - r, 255 - g, 255 - b0]);
+
+      updateAllProfileStats();
+      renderMethodCards();
+      const activeStats = profileStats[profileSource.value];
+      Object.keys(canvases).forEach(key => drawCachedImage(key, activeStats));
+      document.querySelectorAll('[data-result-card]').forEach(card => {
+        card.classList.toggle('active-result', card.dataset.resultCard === profileSource.value);
+      });
+      drawProfileChart(activeStats);
+      updateMetricsAndRecommendation();
+    }
+
+    function loadImageFromFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => fitImageToCanvas(img);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function makeSeededRandom(seed = 42) {
+      let x = seed;
+      return function rand() {
+        x = (x * 1664525 + 1013904223) % 4294967296;
+        return x / 4294967296;
+      };
+    }
+
+    function makeSampleImage() {
+      const rand = makeSeededRandom(2026);
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 430;
+      const ctx = canvas.getContext('2d');
+
+      const base = ctx.createLinearGradient(0, 0, 760, 430);
+      base.addColorStop(0, '#babcb2');
+      base.addColorStop(0.45, '#e4e1d5');
+      base.addColorStop(1, '#a3a49a');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, 760, 430);
+
+      // Paper stack body.
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(58, 42, 602, 350);
+      ctx.fillStyle = 'rgba(0,0,0,0.13)';
+      ctx.fillRect(650, 40, 46, 354);
+
+      // Ten paper boundaries: visible as dark narrow vertical dips.
+      const paperEdges = [306, 331, 356, 382, 407, 433, 459, 486, 512, 540];
+      paperEdges.forEach((x, idx) => {
+        const lean = Math.sin(idx * 0.9) * 9;
+        ctx.strokeStyle = 'rgba(30,30,30,0.42)';
+        ctx.lineWidth = idx % 2 === 0 ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 46);
+        ctx.lineTo(x + lean, 388);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 5, 46);
+        ctx.lineTo(x + 5 + lean, 388);
+        ctx.stroke();
+      });
+
+      // Left paper edge and small marks/noise.
+      ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(78, 50); ctx.lineTo(69, 389); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      for (let i = 0; i < 280; i++) {
+        const x = rand() * 760;
+        const y = rand() * 430;
+        const s = rand() * 1.8 + 0.5;
+        ctx.fillRect(x, y, s, s);
+      }
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(130, 300);
+      ctx.bezierCurveTo(240, 274, 350, 335, 520, 292);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(18,64,88,0.75)';
+      ctx.beginPath(); ctx.arc(462, 235, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(520, 285, 3, 0, Math.PI * 2); ctx.fill();
+
+      const img = new Image();
+      img.onload = () => fitImageToCanvas(img);
+      img.src = canvas.toDataURL('image/png');
+    }
+
+    fileInput.addEventListener('change', event => loadImageFromFile(event.target.files[0]));
+    loadSampleBtn.addEventListener('click', makeSampleImage);
+
+    resetBtn.addEventListener('click', () => {
+      brightness.value = 45;
+      contrast.value = 1.45;
+      gamma.value = 0.55;
+      profileSource.value = 'contrast';
+      expectedCount.value = 10;
+      markerMode.value = 'dips';
+      yScaleMode.value = 'zoom';
+      profileLine.value = 50;
+      roiStart.value = 0;
+      roiEnd.value = 100;
+      profileBand.value = 5;
+      profileSmooth.value = 7;
+      transitionThreshold.value = 18;
+      dipThreshold.value = 14;
+      minGap.value = 22;
+      renderAll();
+    });
+
+    [brightness, contrast, gamma, profileLine, roiStart, roiEnd, profileBand, profileSmooth, transitionThreshold, dipThreshold, minGap].forEach(input => {
+      input.addEventListener('input', renderAll);
+    });
+    [profileSource, expectedCount, markerMode, yScaleMode].forEach(input => {
+      input.addEventListener('change', renderAll);
+      input.addEventListener('input', renderAll);
+    });
+
+    makeSampleImage();
+  </script>
+</body>
+</html>
