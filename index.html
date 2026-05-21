@@ -744,8 +744,8 @@
 
           <div class="slider-row">
             <label for="profileLine">Line Y</label>
-            <input id="profileLine" type="range" min="0" max="100" value="50" />
-            <span id="profileLineValue" class="value">50%</span>
+            <input id="profileLine" type="range" min="0" max="100" value="87" />
+            <span id="profileLineValue" class="value">87%</span>
           </div>
           <div class="slider-row">
             <label for="roiStart">ROI start</label>
@@ -754,23 +754,23 @@
           </div>
           <div class="slider-row">
             <label for="roiEnd">ROI end</label>
-            <input id="roiEnd" type="range" min="0" max="100" value="100" />
-            <span id="roiEndValue" class="value">100%</span>
+            <input id="roiEnd" type="range" min="0" max="100" value="91" />
+            <span id="roiEndValue" class="value">91%</span>
           </div>
           <div class="slider-row">
             <label for="profileBand">Avg band</label>
-            <input id="profileBand" type="range" min="1" max="21" step="2" value="3" />
-            <span id="profileBandValue" class="value">3 px</span>
+            <input id="profileBand" type="range" min="1" max="21" step="2" value="9" />
+            <span id="profileBandValue" class="value">9 px</span>
           </div>
           <div class="slider-row">
             <label for="profileSmooth">Smooth</label>
-            <input id="profileSmooth" type="range" min="1" max="31" step="2" value="3" />
-            <span id="profileSmoothValue" class="value">3 px</span>
+            <input id="profileSmooth" type="range" min="1" max="31" step="2" value="1" />
+            <span id="profileSmoothValue" class="value">1 px</span>
           </div>
           <div class="slider-row">
             <label for="transitionThreshold">Edge th.</label>
-            <input id="transitionThreshold" type="range" min="3" max="80" value="3" />
-            <span id="transitionThresholdValue" class="value">3</span>
+            <input id="transitionThreshold" type="range" min="3" max="80" value="11" />
+            <span id="transitionThresholdValue" class="value">11</span>
           </div>
           <div class="slider-row">
             <label for="dipThreshold">Dip th.</label>
@@ -1570,9 +1570,7 @@
     fileInput.addEventListener('change', event => loadImageFromFile(event.target.files[0]));
     loadSampleBtn.addEventListener('click', makeSampleImage);
 
-    function applyDefaultSettings() {
-      // Default line-profile settings shown before students adjust sliders.
-      // Students can still move every slider after page load.
+    resetBtn.addEventListener('click', () => {
       brightness.value = 45;
       contrast.value = 1.45;
       gamma.value = 0.55;
@@ -1580,18 +1578,14 @@
       expectedCount.value = 10;
       markerMode.value = 'dips';
       yScaleMode.value = 'zoom';
-      profileLine.value = 50;
+      profileLine.value = 87;
       roiStart.value = 0;
-      roiEnd.value = 100;
-      profileBand.value = 3;
-      profileSmooth.value = 3;
-      transitionThreshold.value = 3;
+      roiEnd.value = 91;
+      profileBand.value = 9;
+      profileSmooth.value = 1;
+      transitionThreshold.value = 11;
       dipThreshold.value = 3;
       minGap.value = 3;
-    }
-
-    resetBtn.addEventListener('click', () => {
-      applyDefaultSettings();
       renderAll();
     });
 
@@ -1603,8 +1597,6 @@
       input.addEventListener('input', renderAll);
     });
 
-    // Force initial defaults on page load, then render the sample image.
-    applyDefaultSettings();
     makeSampleImage();
   </script>
 </body>
